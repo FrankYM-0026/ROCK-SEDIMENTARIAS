@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Clasificación de rocas sedimentarias</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111b2e;
+      --muted:#9fb0d0;
+      --text:#e9efff;
+      --accent:#7dd3fc;
+      --accent2:#a7f3d0;
+      --line:rgba(255,255,255,.10);
+      --chip:rgba(125, 211, 252, .12);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      background: radial-gradient(900px 500px at 10% 10%, rgba(125,211,252,.12), transparent 60%),
+                  radial-gradient(900px 500px at 90% 20%, rgba(167,243,208,.10), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+    }
+    header{
+      padding:32px 18px 14px;
+      max-width:1100px;
+      margin:0 auto;
+    }
+    h1{margin:0 0 6px;font-size:28px;letter-spacing:.2px}
+    p.lead{margin:0;color:var(--muted);max-width:70ch;line-height:1.45}
+    .grid{
+      max-width:1100px;
+      margin:0 auto;
+      display:grid;
+      gap:14px;
+      padding:14px 18px 40px;
+      grid-template-columns: 360px 1fr;
+      align-items:start;
+    }
+    @media (max-width: 900px){
+      .grid{grid-template-columns:1fr}
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.25);
+    }
+    .card h2{
+      margin:0 0 10px;
+      font-size:16px;
+      color:#dbe7ff;
+      letter-spacing:.2px;
+    }
+    label{
+      display:block;
+      margin:10px 0 6px;
+      font-size:12px;
+      color:var(--muted);
+    }
+    select, input[type="search"]{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      background: rgba(0,0,0,.18);
+      border:1px solid var(--line);
+      color:var(--text);
+      outline:none;
+    }
+    select:focus, input[type="search"]:focus{
+      border-color: rgba(125,211,252,.55);
+      box-shadow: 0 0 0 4px rgba(125,211,252,.10);
+    }
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:10px;
+    }
+    .chip{
+      border:1px solid var(--line);
+      background: rgba(0,0,0,.18);
+      padding:8px 10px;
+      border-radius:999px;
+      font-size:12px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      user-select:none;
+      cursor:pointer;
+    }
+    .chip input{accent-color: var(--accent); cursor:pointer}
+    .chip b{font-weight:600; color:#dbe7ff}
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    @media (max-width: 900px){
+      .row{grid-template-columns:1fr}
+    }
+
+    .results .topbar{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:10px;
+      flex-wrap:wrap;
+    }
+    .count{
+      font-size:12px;
+      color:var(--muted);
+    }
+    .btn{
+      border:1px solid var(--line);
+      background: rgba(125,211,252,.12);
+      color: var(--text);
+      padding:9px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-size:12px;
+    }
+    .btn:hover{border-color: rgba(125,211,252,.50)}
+    .list{
+      display:grid;
+      gap:12px;
+    }
+    .item{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px;
+      background: rgba(0,0,0,.14);
+    }
+    .item h3{
+      margin:0 0 6px;
+      font-size:16px;
+      letter-spacing:.2px;
+      display:flex;
+      gap:10px;
+      align-items:baseline;
+      flex-wrap:wrap;
+    }
+    .tag{
+      font-size:11px;
+      padding:4px 8px;
+      border-radius:999px;
+      background: var(--chip);
+      border:1px solid rgba(125,211,252,.22);
+      color:#dbefff;
+    }
+    .meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin:8px 0 10px;
+    }
+    .meta span{
+      font-size:12px;
+      color:var(--muted);
+      border:1px solid var(--line);
+      padding:6px 10px;
+      border-radius:999px;
+      background: rgba(255,255,255,.03);
+    }
+    details{
+      margin-top:8px;
+      border-top:1px dashed rgba(255,255,255,.14);
+      padding-top:10px;
+    }
+    details summary{
+      cursor:pointer;
+      color:#dbe7ff;
+      font-size:13px;
+      list-style:none;
+    }
+    details summary::-webkit-details-marker{display:none}
+    .hint{
+      margin-top:10px;
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.45;
+    }
+    .note{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      background: rgba(167,243,208,.10);
+      border:1px solid rgba(167,243,208,.20);
+      color:#eafff7;
+      font-size:12px;
+      line-height:1.45;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Clasificación de rocas sedimentarias (por características)</h1>
+    <p class="lead">
+      Usa los filtros para identificar una roca sedimentaria según su <b>origen/textura</b> (detrítica, química o biogénica),
+      el <b>tamaño de grano</b>, el <b>tipo de clasto</b>, el <b>cemento</b> y las <b>evidencias</b> (fósiles, oolitos, laminación, etc.).
+    </p>
+  </header>
+
+  <main class="grid">
+    <!-- Panel de filtros -->
+    <section class="card">
+      <h2>Filtros</h2>
+
+      <label for="q">Buscar por nombre o descripción</label>
+      <input id="q" type="search" placeholder="Ej: caliza, cuarzo, oolitos, arcilla..." />
+
+      <label for="tipo">1) Tipo / origen</label>
+      <select id="tipo">
+        <option value="">(cualquiera)</option>
+        <option value="detrítica">Detrítica / Clástica</option>
+        <option value="química">Química</option>
+        <option value="biogénica">Biogénica / Orgánica</option>
+      </select>
+
+      <div class="row">
+        <div>
+          <label for="grano">2) Tamaño de grano</label>
+          <select id="grano">
+            <option value="">(cualquiera)</option>
+            <option value="grava">Grava (>2 mm)</option>
+            <option value="arena">Arena (2–0.063 mm)</option>
+            <option value="limo">Limo (0.063–0.004 mm)</option>
+            <option value="arcilla">Arcilla (<0.004 mm)</option>
+            <option value="micrita">Micrita / microcristalina</option>
+            <option value="cristalina">Cristalina</option>
+          </select>
+        </div>
+        <div>
+          <label for="clasto">3) Tipo de clasto / componente</label>
+          <select id="clasto">
+            <option value="">(cualquiera)</option>
+            <option value="cuarzo">Cuarzo dominante</option>
+            <option value="feldespato">Feldespato notable</option>
+            <option value="fragmentos">Fragmentos líticos</option>
+            <option value="carbonato">Carbonato (calcita/aragonito)</option>
+            <option value="evaporita">Evaporita (yeso/halita)</option>
+            <option value="orgánico">Materia orgánica</option>
+            <option value="bioclastos">Bioclastos (conchas, restos)</option>
+          </select>
+        </div>
+      </div>
+
+      <label>4) Evidencias / rasgos</label>
+      <div class="chips" id="chips">
+        <label class="chip"><input type="checkbox" value="fósiles"> <b>Fósiles</b></label>
+        <label class="chip"><input type="checkbox" value="oolitos"> <b>Oolitos</b></label>
+        <label class="chip"><input type="checkbox" value="laminación"> <b>Laminación</b></label>
+        <label class="chip"><input type="checkbox" value="estratificación cruzada"> <b>Estr. cruzada</b></label>
+        <label class="chip"><input type="checkbox" value="ripples"> <b>Ripples</b></label>
+        <label class="chip"><input type="checkbox" value="fisilidad"> <b>Fisilidad</b></label>
+        <label class="chip"><input type="checkbox" value="porosidad alta"> <b>Porosidad alta</b></label>
+        <label class="chip"><input type="checkbox" value="efervescencia HCl"> <b>Efervescencia HCl</b></label>
+        <label class="chip"><input type="checkbox" value="cristales visibles"> <b>Cristales visibles</b></label>
+        <label class="chip"><input type="checkbox" value="bandas"> <b>Bandas</b></label>
+      </div>
+
+      <label for="cemento">5) Cemento (si es clástica)</label>
+      <select id="cemento">
+        <option value="">(cualquiera)</option>
+        <option value="silíceo">Silíceo</option>
+        <option value="calcítico">Calcítico</option>
+        <option value="férrico">Férrico (óxidos de Fe)</option>
+        <option value="arcilloso">Arcilloso</option>
+      </select>
+
+      <div class="hint">
+        Tip: Si la roca <b>efervesce con HCl</b>, suele tener <b>carbonatos</b> (p. ej. calizas o dolomías).
+      </div>
+
+      <div class="note">
+        Esta guía es escolar/didáctica: en laboratorio se confirma con lupa, lámina delgada, densidad, dureza, reacción al ácido, etc.
+      </div>
+    </section>
+
+    <!-- Resultados -->
+    <section class="card results">
+      <div class="topbar">
+        <h2 style="margin:0">Posibles rocas</h2>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <span class="count" id="count"></span>
+          <button class="btn" id="reset">Reiniciar filtros</button>
+        </div>
+      </div>
+
+      <div class="list" id="list"></div>
+    </section>
+  </main>
+
+  <script>
+    // Base de datos simple (didáctica)
+    const ROCA = [
+      {
+        nombre: "Conglomerado",
+        tipo: "detrítica",
+        grano: "grava",
+        clasto: ["fragmentos", "cuarzo", "feldespato"],
+        cemento: ["silíceo","calcítico","férrico"],
+        rasgos: ["clastos redondeados", "porosidad alta"],
+        descripcion: "Roca clástica de grano grueso con clastos redondeados (>2 mm). Indica transporte significativo (ríos, playas)."
+      },
+      {
+        nombre: "Brecha",
+        tipo: "detrítica",
+        grano: "grava",
+        clasto: ["fragmentos"],
+        cemento: ["silíceo","calcítico","férrico"],
+        rasgos: ["clastos angulosos"],
+        descripcion: "Roca clástica de grano grueso con clastos angulosos. Sugiere poco transporte (derrumbes, abanicos aluviales)."
+      },
+      {
+        nombre: "Arenisca (cuarzosa)",
+        tipo: "detrítica",
+        grano: "arena",
+        clasto: ["cuarzo"],
+        cemento: ["silíceo","calcítico","férrico"],
+        rasgos: ["estratificación cruzada", "ripples", "porosidad alta"],
+        descripcion: "Dominada por granos de cuarzo tamaño arena. Común en ambientes eólicos y fluviales; puede mostrar ripples o estratificación cruzada."
+      },
+      {
+        nombre: "Arcosa",
+        tipo: "detrítica",
+        grano: "arena",
+        clasto: ["feldespato","cuarzo"],
+        cemento: ["silíceo","calcítico"],
+        rasgos: ["porosidad alta"],
+        descripcion: "Arenisca con abundante feldespato. Suele indicar meteorización limitada y proximidad a la fuente (granitos)."
+      },
+      {
+        nombre: "Grauvaca (wacke)",
+        tipo: "detrítica",
+        grano: "arena",
+        clasto: ["fragmentos","cuarzo","feldespato"],
+        cemento: ["arcilloso"],
+        rasgos: ["matriz abundante"],
+        descripcion: "Arenisca con mucha matriz fina (arcillosa). Frecuente en depósitos turbidíticos (ambientes marinos profundos)."
+      },
+      {
+        nombre: "Limolita",
+        tipo: "detrítica",
+        grano: "limo",
+        clasto: ["cuarzo","fragmentos"],
+        cemento: ["silíceo","calcítico","arcilloso"],
+        rasgos: ["laminación"],
+        descripcion: "Roca clástica de grano fino (limo). A menudo laminada; ambientes de baja energía."
+      },
+      {
+        nombre: "Lutita (shale)",
+        tipo: "detrítica",
+        grano: "arcilla",
+        clasto: ["fragmentos"],
+        cemento: ["arcilloso"],
+        rasgos: ["fisilidad", "laminación"],
+        descripcion: "Roca muy fina (arcilla) con fisilidad (se rompe en láminas). Se forma en ambientes muy tranquilos (lagos, cuencas marinas)."
+      },
+      {
+        nombre: "Caliza fosilífera",
+        tipo: "biogénica",
+        grano: "micrita",
+        clasto: ["bioclastos","carbonato"],
+        cemento: ["calcítico"],
+        rasgos: ["fósiles", "efervescencia HCl"],
+        descripcion: "Caliza con restos fósiles visibles (conchas, fragmentos). Reacciona con HCl diluido."
+      },
+      {
+        nombre: "Coquina",
+        tipo: "biogénica",
+        grano: "arena",
+        clasto: ["bioclastos","carbonato"],
+        cemento: ["calcítico"],
+        rasgos: ["fósiles", "porosidad alta", "efervescencia HCl"],
+        descripcion: "Acumulación de fragmentos de conchas (bioclastos) poco cementados; típicamente muy porosa."
+      },
+      {
+        nombre: "Caliza oolítica",
+        tipo: "química",
+        grano: "arena",
+        clasto: ["carbonato"],
+        cemento: ["calcítico"],
+        rasgos: ["oolitos", "efervescencia HCl"],
+        descripcion: "Formada por oolitos (esferitas) de carbonato. Ambientes marinos someros agitados."
+      },
+      {
+        nombre: "Dolomía (dolostona)",
+        tipo: "química",
+        grano: "cristalina",
+        clasto: ["carbonato"],
+        cemento: ["calcítico"],
+        rasgos: ["cristales visibles"],
+        descripcion: "Roca carbonatada dominada por dolomita. Puede reaccionar débilmente con HCl en frío (más fuerte si pulverizada)."
+      },
+      {
+        nombre: "Yeso (roca evaporítica)",
+        tipo: "química",
+        grano: "cristalina",
+        clasto: ["evaporita"],
+        cemento: [],
+        rasgos: ["cristales visibles", "bandas"],
+        descripcion: "Evaporita de yeso. Se forma por evaporación en cuencas restringidas; a veces muestra bandas."
+      },
+      {
+        nombre: "Halita (roca salina)",
+        tipo: "química",
+        grano: "cristalina",
+        clasto: ["evaporita"],
+        cemento: [],
+        rasgos: ["cristales visibles"],
+        descripcion: "Evaporita de halita (sal). Se forma por evaporación intensa; cristales cúbicos."
+      },
+      {
+        nombre: "Chert / Sílex",
+        tipo: "química",
+        grano: "micrita",
+        clasto: ["cuarzo"],
+        cemento: ["silíceo"],
+        rasgos: [],
+        descripcion: "Roca silícea microcristalina (cuarzo). Puede ser nodular en calizas; fractura concoidea."
+      },
+      {
+        nombre: "Carbón",
+        tipo: "biogénica",
+        grano: "arcilla",
+        clasto: ["orgánico"],
+        cemento: [],
+        rasgos: ["bandas"],
+        descripcion: "Roca orgánica rica en carbono, originada por acumulación y diagénesis de materia vegetal (ambientes pantanosos)."
+      }
+    ];
+
+    const els = {
+      q: document.getElementById("q"),
+      tipo: document.getElementById("tipo"),
+      grano: document.getElementById("grano"),
+      clasto: document.getElementById("clasto"),
+      cemento: document.getElementById("cemento"),
+      chips: document.getElementById("chips"),
+      list: document.getElementById("list"),
+      count: document.getElementById("count"),
+      reset: document.getElementById("reset"),
+    };
+
+    function selectedRasgos(){
+      return [...els.chips.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value);
+    }
+
+    function matches(rock){
+      const q = els.q.value.trim().toLowerCase();
+      const tipo = els.tipo.value;
+      const grano = els.grano.value;
+      const clasto = els.clasto.value;
+      const cemento = els.cemento.value;
+      const rasgos = selectedRasgos();
+
+      if (q){
+        const hay = (rock.nombre + " " + rock.descripcion + " " + rock.rasgos.join(" ")).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+
+      if (tipo && rock.tipo !== tipo) return false;
+      if (grano && rock.grano !== grano) return false;
+
+      if (clasto){
+        const ok = rock.clasto.includes(clasto);
+        if (!ok) return false;
+      }
+
+      if (cemento){
+        // Solo filtramos si la roca declara cementos; si no, no coincide
+        if (!rock.cemento || rock.cemento.length === 0) return false;
+        if (!rock.cemento.includes(cemento)) return false;
+      }
+
+      if (rasgos.length){
+        // Debe contener todos los rasgos seleccionados
+        const all = rasgos.every(r => rock.rasgos.includes(r) || rock.rasgos.join(" ").toLowerCase().includes(r.toLowerCase()));
+        if (!all) return false;
+      }
+
+      return true;
+    }
+
+    function render(){
+      const filtered = ROCA.filter(matches);
+
+      els.count.textContent = `${filtered.length} resultado(s)`;
+
+      els.list.innerHTML = filtered.map(r => `
+        <article class="item">
+          <h3>
+            ${r.nombre}
+            <span class="tag">${r.tipo}</span>
+          </h3>
+
+          <div class="meta">
+            <span><b>Grano:</b> ${r.grano}</span>
+            <span><b>Componentes:</b> ${r.clasto.join(", ")}</span>
+            <span><b>Cemento:</b> ${r.cemento.length ? r.cemento.join(", ") : "—"}</span>
+          </div>
+
+          <p style="margin:0; color: var(--text); line-height:1.45">${r.descripcion}</p>
+
+          <details>
+            <summary>Ver rasgos típicos</summary>
+            <ul style="margin:10px 0 0; color: var(--muted); line-height:1.55">
+              ${ (r.rasgos.length ? r.rasgos : ["(sin rasgos marcados)"]).map(x => `<li>${x}</li>`).join("") }
+            </ul>
+          </details>
+        </article>
+      `).join("");
+
+      if (!filtered.length){
+        els.list.innerHTML = `
+          <div class="item">
+            <h3>Sin coincidencias</h3>
+            <p style="margin:0; color: var(--muted); line-height:1.45">
+              Prueba relajando filtros (por ejemplo, quita “cemento” o algún rasgo) o busca con otra palabra clave.
+            </p>
+          </div>
+        `;
+      }
+    }
+
+    function reset(){
+      els.q.value = "";
+      els.tipo.value = "";
+      els.grano.value = "";
+      els.clasto.value = "";
+      els.cemento.value = "";
+      els.chips.querySelectorAll("input[type=checkbox]").forEach(x => x.checked = false);
+      render();
+    }
+
+    ["input","change"].forEach(evt=>{
+      els.q.addEventListener(evt, render);
+      els.tipo.addEventListener(evt, render);
+      els.grano.addEventListener(evt, render);
+      els.clasto.addEventListener(evt, render);
+      els.cemento.addEventListener(evt, render);
+      els.chips.addEventListener(evt, render);
+    });
+    els.reset.addEventListener("click", reset);
+
+    render();
+  </script>
+</body>
+</html>
